@@ -173,6 +173,9 @@ feed:
       docker start feed >/dev/null
       DC_ARGS=(--updateonly --nvdDatafeed "http://feed/nvdcve-{0}.json.gz" --kevURL "${KEV_URL}"
                --connectiontimeout 30000 --readtimeout 180000)
+      # Inside dind the JVM does not see the job's 4g limit and sizes its heap from the host: H2 grew past the
+      # limit and was killed (exit 137). A fixed heap leaves room for dockerd and the feed server.
+      DC_ENV=(-e "JAVA_OPTS=-Xmx3g -XX:+UseStringDeduplication")
       docker pull -q "${DC_IMAGE}"
       # info <format> <file> <cves> <kev> <last modified> <engine>: what dump:check compares and lists.
       info() {
@@ -200,7 +203,7 @@ dump:h2:
       DATA=/usr/share/dependency-check/data
       # Dependency-Check's own H2 database. --data fixes where the file goes, the volume lets the H2 shell read it.
       docker volume create h2 >/dev/null
-      docker create --name dc --network "${NET}" -v h2:"${DATA}" "${DC_IMAGE}" "${DC_ARGS[@]}" --data "${DATA}" >/dev/null
+      docker create --name dc --network "${NET}" "${DC_ENV[@]}" -v h2:"${DATA}" "${DC_IMAGE}" "${DC_ARGS[@]}" --data "${DATA}" >/dev/null
       docker start -a dc
       docker cp dc:"${DATA}/odc.mv.db" db/odc.mv.db
       gzip -6 db/odc.mv.db
@@ -241,7 +244,7 @@ dump:mysql:
       V=$(curl -fsSL "${BASE}/maven-metadata.xml" | sed -n 's|.*<release>\(.*\)</release>.*|\1|p')
       curl -fsSL -o mariadb-java-client.jar "${BASE}/${V}/mariadb-java-client-${V}.jar"
       echo "$(curl -fsSL "${BASE}/${V}/mariadb-java-client-${V}.jar.sha1")  mariadb-java-client.jar" | sha1sum -c -
-      docker create --name dc --network "${NET}" "${DC_IMAGE}" "${DC_ARGS[@]}" \
+      docker create --name dc --network "${NET}" "${DC_ENV[@]}" "${DC_IMAGE}" "${DC_ARGS[@]}" \
         --dbDriverName org.mariadb.jdbc.Driver --dbDriverPath /tmp/mariadb-java-client.jar \
         --connectionString "jdbc:mariadb://db:3306/dependencycheck" >/dev/null
       docker cp mariadb-java-client.jar dc:/tmp/mariadb-java-client.jar
@@ -286,7 +289,7 @@ dump:postgresql:
       docker run --rm --entrypoint sh "${DC_IMAGE}" -c \
         'unzip -p /usr/share/dependency-check/lib/dependency-check-core-*.jar data/initialize_postgres.sql' | psql
       DRIVER=$(docker run --rm --entrypoint sh "${DC_IMAGE}" -c 'ls /usr/share/dependency-check/plugins/postgresql-*.jar')
-      docker run --rm --network "${NET}" "${DC_IMAGE}" "${DC_ARGS[@]}" \
+      docker run --rm --network "${NET}" "${DC_ENV[@]}" "${DC_IMAGE}" "${DC_ARGS[@]}" \
         --dbDriverName org.postgresql.Driver --dbDriverPath "${DRIVER}" --dbUser postgres \
         --connectionString "jdbc:postgresql://db:5432/dependencycheck"
       # Without owner and grants the dump imports under any account.

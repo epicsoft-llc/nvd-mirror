@@ -9,6 +9,16 @@ GitHub. The feed format is the one of
 
 ---
 
+## 2026-11-30
+
+### Fixed
+
+- The H2 database dump was killed for running out of memory on all but one night since 2026-11-21, so the
+  published dumps stayed at 2026-11-23. Inside the CI's Docker-in-Docker, Dependency-Check could not see the job's
+  memory limit and sized its heap from the host. All three dump jobs now run it with a fixed heap of 3 GB.
+
+---
+
 ## 2026-10-19
 
 ### Added
