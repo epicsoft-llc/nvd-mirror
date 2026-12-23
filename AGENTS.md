@@ -121,8 +121,9 @@ and seeded via the GitLab generic package registry:
   `<data>/odc.mv.db` out of the container and counts with the H2 shell of the image.
 - **PostgreSQL dumps start with `\restrict`** (pg_dump 18): older `psql` versions do not know it, the page says so.
 - **`.gitattributes` enforces LF** for every file.
-- **`public/`:** `index.html`, `robots.txt`, the favicons and `fonts/` (Inter with its `OFL.txt`) are versioned; the
-  feed and the dumps exist only in the CI. `index.html` carries `@LAST_UPDATE@` plus the database placeholders inside
+- **`public/`:** `index.html`, `robots.txt`, the favicons, `og-image.jpg` and `fonts/` (Epicsoft Sans, a subset of
+  FiraGO, with its `OFL.txt`) are versioned; the feed and the dumps exist only in the CI. `index.html` carries
+  `@LAST_UPDATE@`, `@YEARS@` (one bar per yearly file, drawn from its size) and the database placeholders inside
   `<!-- db:files -->` … `<!-- /db:files -->`; without dumps the `pages` job drops that block and keeps
   `<!-- db:none -->`, with dumps the other way round. A placeholder left over fails the job.
 

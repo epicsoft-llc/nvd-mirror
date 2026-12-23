@@ -392,9 +392,20 @@ pages:
         echo "WARNING: $(du -sm public | cut -f1) MiB, publishing the feed without the dumps" >&2
         rm -rf public/db
       fi
-    # Landing page: publish time, and the dumps' facts from db.json - or the note that there are none.
+    # Landing page: publish time, one bar per yearly file with its share of the largest one, and the dumps'
+    # facts from db.json - or the note that there are none.
     - |
       sed -i "s|@LAST_UPDATE@|$(date -u '+%Y-%m-%d %H:%M')|" public/index.html
+      YEARS="$(stat -c '%s %n' public/nvdcve-[0-9]*.json.gz | awk '
+        function mib(b) { b /= 1048576; return sprintf(b < 10 ? "%.1f MiB" : "%.0f MiB", b) }
+        { split($2, name, /[-.]/); size[NR] = $1; year[NR] = name[2]; if ($1 > max) max = $1 }
+        END {
+          for (i = 1; i <= NR; i++) {
+            label = (i == 1 || i == NR ? mib(size[i]) "<br>" : "") year[i]
+            printf "<li style=\"--s:%.1f\">%s</li>", 100 * size[i] / max, label
+          }
+        }')"
+      sed -i "s|@YEARS@|${YEARS}|" public/index.html
       if [ -f public/db/db.json ]; then
         J=public/db/db.json
         num() { awk '{ s = $1; o = ""; while (length(s) > 3) { o = "," substr(s, length(s) - 2) o; s = substr(s, 1, length(s) - 3) } print s o }'; }

@@ -9,6 +9,15 @@ GitHub. The feed format is the one of
 
 ---
 
+## 2026-12-23
+
+### Changed
+
+- The landing page has a new look: it draws every yearly file as a bar, as high as the file is large, and the commands
+  have a copy button. A shared link shows a preview picture.
+
+---
+
 ## 2026-11-30
 
 ### Fixed

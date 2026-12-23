@@ -121,5 +121,5 @@ Issues are welcome on [GitLab](https://gitlab.com/epicsoft-networks/nvd-mirror/-
 
 The MIT license applies only to files created by epicsoft LLC — the CI configuration, the scripts and the landing
 page. The mirrored NVD data and the CISA catalogue are US Government public domain; vulnz, Dependency-Check (whose
-database schema the dumps carry) and their images remain under their own licenses, the Inter font in
-`public/fonts/` under the SIL Open Font License.
+database schema the dumps carry) and their images remain under their own licenses, the Epicsoft Sans font in
+`public/fonts/`, made from FiraGO, under the SIL Open Font License.
